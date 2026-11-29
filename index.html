@@ -372,7 +372,15 @@ const SEED_RES = [
   ['2026-10-07', 'pc', 4, 'Kaiserová', '9.B'], ['2026-10-08', 'pc', 4, 'Mareš, Talpová', '6.B'], ['2026-10-06', 'cb', 3, 'Trtílková', '7.B', '12 ks'],
 ];
 
-function defaultCfg(adminEmail) {
+// Fiktivní jména pro veřejnou ukázku (testovací režim) – skutečná data školy se v ukázce neobjevují.
+const DEMO_JMENA = { Firich: 'Horák', Salajková: 'Kučerová', Genser: 'Dvořák', Trtílková: 'Černá', Tyle: 'Veselý', Jindáčková: 'Pokorná', Frkalová: 'Marková', Čermáková: 'Benešová', Brožová: 'Svobodová', Kaiserová: 'Krejčí', 'Mareš, Talpová': 'Fiala, Šťastná', 'supluje J. Mareš': 'supluje J. Fiala', 'supluje A. Kaiserová': 'supluje A. Krejčí' };
+const demoJmeno = t => (t && DEMO_JMENA[t]) || t;
+// Pár zápisů navíc, aby ukázka měla co ukázat i v příštím týdnu.
+const DEMO_NAVIC = [
+  ['2026-10-12', 'cb', 1, 'Trtílková', '7.B', '6 ks'], ['2026-10-12', 'cb', 2, 'Trtílková', '7.A', '6 ks'], ['2026-10-13', 't1', 2, 'Salajková', '3.B'],
+  ['2026-10-14', 'pc', 2, 'Genser', '8.B'], ['2026-10-15', 't2', 5, 'Frkalová', '5.A'], ['2026-10-16', 'pc', 1, 'Brožová', '4.B'],
+];
+function defaultCfg(adminEmail, ukazka) {
   const tridy = [];
   for (let r = 1; r <= 9; r++) tridy.push(`${r}.A`, `${r}.B`);
   return {
@@ -387,7 +395,8 @@ function defaultCfg(adminEmail) {
     hodiny: [['8.00', '8.45'], ['8.50', '9.35'], ['9.55', '10.40'], ['10.50', '11.35'], ['11.45', '12.30'], ['12.40', '13.25'], ['13.30', '14.15'], ['14.20', '15.05'], ['15.10', '15.55']]
       .map((t, i) => ({ c: i + 1, od: t[0], do: t[1] })),
     tridy,
-    stale: SEED_STALE.map((a, i) => ({ id: 's' + (i + 1), zarizeni: 'pc', den: a[0], hodina: a[1], prijmeni: 'Firich', trida: a[2], poznamka: '', od: a[3] || '2026-09-01', do: a[4] || '' })),
+    // Nová škola začíná bez stálých rezervací; ukázka dostane vzorový rozvrh informatiky.
+    stale: ukazka ? SEED_STALE.map((a, i) => ({ id: 's' + (i + 1), zarizeni: 'pc', den: a[0], hodina: a[1], prijmeni: demoJmeno('Firich'), trida: a[2], poznamka: '', od: ukazka(a[3] || '2026-09-01'), do: a[4] ? ukazka(a[4]) : '' })) : [],
     volno: [],
   };
 }
@@ -406,20 +415,22 @@ class Conflict extends Error { constructor(other) { super('conflict'); this.othe
 
 /* ---------- úložiště: ukázka (prohlížeč) ---------- */
 const DEMO_USERS = {
-  spravce: { email: 'firich@ukazka', emails: ['firich@ukazka'], jmeno: 'Tadeáš Firich', prijmeni: 'Firich' },
+  spravce: { email: 'horak@ukazka', emails: ['horak@ukazka'], jmeno: 'Petr Horák', prijmeni: 'Horák' },
   ucitel: { email: 'novakova@ukazka', emails: ['novakova@ukazka'], jmeno: 'Jana Nováková', prijmeni: 'Nováková' },
 };
 class DemoStore {
   constructor() {
-    this.KEY = 'rezervace-it-ukazka-v1';
+    this.KEY = 'rezervace-it-ukazka-v2';
     let d = null;
     try { d = JSON.parse(lsGet(this.KEY) || 'null'); } catch (e) { d = null; }
     this.d = d && d.cfg && Array.isArray(d.res) ? d : this.fresh();
   }
   fresh() {
+    // Ukázková data se posunou tak, aby jejich poslední týden byl vždy ten aktuální.
+    const posun = Math.round((pd(baseMonday()) - pd('2026-10-05')) / 864e5), sh = d => addDays(d, posun);
     let seq = 0;
-    const res = SEED_RES.map(a => Object.assign(mkRes(a[0], a[1], a[2], a[3], a[4], a[5], a[3] === 'Firich' ? DEMO_USERS.spravce.email : ''), { id: String(++seq) }));
-    return { cfg: defaultCfg(DEMO_USERS.spravce.email), res, seq };
+    const res = SEED_RES.concat(DEMO_NAVIC).map(a => Object.assign(mkRes(sh(a[0]), a[1], a[2], demoJmeno(a[3]), a[4], demoJmeno(a[5]), a[3] === 'Firich' ? DEMO_USERS.spravce.email : ''), { id: String(++seq) }));
+    return { cfg: defaultCfg(DEMO_USERS.spravce.email, sh), res, seq };
   }
   save() { lsSet(this.KEY, JSON.stringify(this.d)); }
   reset() { this.d = this.fresh(); this.save(); }
@@ -717,9 +728,9 @@ function renderChrome() {
   $('#userbox').innerHTML = S.user ? `<button class="user" data-a="user" title="${esc(S.user.jmeno)}"><i class="dot"></i><b>${esc(S.user.prijmeni)}</b>${S.admin ? '<small>správce</small>' : ''}</button>` : '';
   const demo = $('#demo');
   demo.hidden = PROD;
-  if (!PROD) demo.innerHTML = `<div class="wrap"><span><b>Ukázka.</b> Zápisy jsou z vašeho Excelu a změny zůstávají jen v tomto prohlížeči.</span>
+  if (!PROD) demo.innerHTML = `<div class="wrap"><span><b>Testovací režim.</b> Jména jsou vymyšlená a vaše změny zůstávají jen v tomto prohlížeči.</span>
     <span class="roles">Vyzkoušet jako:
-      <button class="btn small${S.demoRole === 'spravce' ? ' on' : ''}" data-a="role" data-r="spravce">správce Firich</button>
+      <button class="btn small${S.demoRole === 'spravce' ? ' on' : ''}" data-a="role" data-r="spravce">správce Horák</button>
       <button class="btn small${S.demoRole === 'ucitel' ? ' on' : ''}" data-a="role" data-r="ucitel">učitelka Nováková</button></span></div>`;
 }
 function render() {
@@ -1107,7 +1118,7 @@ function nastSpravci() {
   const all = [...new Set((BOOT_ADMIN ? [BOOT_ADMIN] : []).concat(S.cfg.spravci))];
   return `<section class="panel"><h2>Správci</h2><p>Správci vidí Nastavení, zadávají stálé rezervace a mohou opravit nebo zrušit jakýkoli zápis. Ostatní přihlášení učitelé jen rezervují.</p>
     <div class="scroll"><table class="t" style="max-width:560px"><tbody>${all.map(e => `<tr><td><b>${esc(e)}</b></td><td class="n">${e === BOOT_ADMIN ? 'hlavní správce (config.js)' : S.user.emails.includes(e) ? 'to jste vy' : `<button class="btn small danger" data-a="delAdmin" data-e="${esc(e)}">Odebrat</button>`}</td></tr>`).join('')}</tbody></table></div>
-    <form class="rowform" data-s="admin" style="max-width:560px"><div class="field"><label for="a-email">Školní e-mail nového správce</label><input type="email" id="a-email" name="email" placeholder="prijmeni@skola.libcice.cz" required></div><button class="btn primary" type="submit">Přidat</button></form></section>`;
+    <form class="rowform" data-s="admin" style="max-width:560px"><div class="field"><label for="a-email">Školní e-mail nového správce</label><input type="email" id="a-email" name="email" placeholder="prijmeni@${esc(CFG.domena || 'skola.cz')}" required></div><button class="btn primary" type="submit">Přidat</button></form></section>`;
 }
 function nastData() {
   if (!PROD) return `<section class="panel"><h2>Data ukázky</h2><p>Ukázka běží bez přihlášení a ukládá jen do tohoto prohlížeče. Po nasazení se data ukládají do seznamů na školním SharePointu.</p>
@@ -1116,8 +1127,8 @@ function nastData() {
     <div class="status"><span class="y">Web: <a href="${esc(store.webUrl)}" target="_blank" rel="noopener">${esc(store.webUrl)}</a></span>
       <span class="y">Zápisy: <a href="${esc(store.zapisy.webUrl || '')}" target="_blank" rel="noopener">${L_ZAPISY}</a></span>
       <span class="y">Nastavení: <a href="${esc(store.nast.webUrl || '')}" target="_blank" rel="noopener">${L_NAST}</a></span></div></section>
-    <section class="panel"><h2>Zápisy ze starého Excelu</h2><p>Nahraje ${SEED_RES.length} jednorázových zápisů z listů 31. 8. – 9. 10. 2026, aby statistiky začínaly od září. Co už v seznamu je, se přeskočí.</p>
-    <div class="bar"><button class="btn" data-a="import">Nahrát zápisy z Excelu</button></div><pre class="out" id="imp-log" hidden></pre></section>`;
+    ${CFG.importZExcelu ? `<section class="panel"><h2>Zápisy ze starého Excelu</h2><p>Nahraje ${SEED_RES.length} jednorázových zápisů z listů 31. 8. – 9. 10. 2026, aby statistiky začínaly od září. Co už v seznamu je, se přeskočí.</p>
+    <div class="bar"><button class="btn" data-a="import">Nahrát zápisy z Excelu</button></div><pre class="out" id="imp-log" hidden></pre></section>` : ''}`;
 }
 function viewNavod() {
   return `<h1 class="page-title">Návod</h1>

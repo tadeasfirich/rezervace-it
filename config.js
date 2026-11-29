@@ -7,4 +7,5 @@ window.REZERVACE_IT = {
   web: 'https://zslibcice.sharepoint.com/sites/RezervaceIT',        // adresa SharePoint webu, např. https://VASESKOLA.sharepoint.com/sites/RezervaceIT
   spravce: 'firich@skola.libcice.cz',    // váš školní e-mail – hlavní správce, který aplikaci poprvé připraví
   domena: 'skola.libcice.cz',  // jen nápověda pro přihlašovací okno Microsoftu
+  importZExcelu: true,  // jen pro ZŠ Libčice: tlačítko na jednorázový import zápisů ze starého Excelu
 };

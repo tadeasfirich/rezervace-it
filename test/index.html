@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Obsazení IT vybavení – testovací režim</title>
+</head>
+<body style="font:16px system-ui,sans-serif;margin:40px 16px;color:#586579">
+<p id="msg">Načítám testovací režim…</p>
+<script>
+// Testovací režim: načte stejnou aplikaci jako ostrá verze (../index.html), jen bez config.js.
+// Bez config.js aplikace běží jako ukázka – bez přihlášení, s vymyšlenými daty, jen v tomto prohlížeči.
+// Ostré nasazení školy tím není nijak dotčené a tato stránka se sama drží v aktuální verzi.
+fetch('../index.html', { cache: 'no-cache' })
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (html) {
+    html = html.replace(/<script src="config\.js"><\/script>/, '')
+               .replace('<title>Obsazení IT vybavení</title>', '<title>Obsazení IT vybavení – testovací režim</title>');
+    document.open(); document.write(html); document.close();
+  })
+  .catch(function () { document.getElementById('msg').textContent = 'Testovací režim se nepodařilo načíst. Zkuste stránku obnovit.'; });
+</script>
+</body>
+</html>
