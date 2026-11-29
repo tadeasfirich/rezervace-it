@@ -191,3 +191,7 @@ Pak pošlete učitelům odkaz. Návod pro ně je přímo v aplikaci v záložce 
 ## Aktualizace na novou verzi
 
 Aplikace je jediný soubor `index.html`. Když tu vyjde nová verze, stáhněte z tohoto repozitáře nový `index.html` a nahrajte ho do své kopie (**Add file → Upload files**, přepíše se). Váš `config.js` ani data na SharePointu se tím nezmění.
+
+## Licence
+
+[MIT](LICENSE). Aplikaci můžete zdarma používat, upravovat i šířit dál. Stačí ponechat informaci o autorovi. Je poskytována tak, jak je, bez záruky.

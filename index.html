@@ -341,7 +341,7 @@ function svatek(s) {
 
 /* ---------- výchozí nastavení a data z původního Excelu ---------- */
 const BARVY = { modra: 'modrá', zelena: 'zelená', oranzova: 'oranžová', okrova: 'okrová', fialova: 'fialová', tyrkysova: 'tyrkysová' };
-// [den 1–5, hodina, třída, platí od, platí do] – Firichova informatika v počítačové učebně
+// [den 1–5, hodina, třída, platí od, platí do] – vzorový rozvrh informatiky pro testovací režim
 const SEED_STALE = [
   [1, 4, '5.A'], [1, 5, '4.B'], [1, 6, '4.A'], [1, 8, '8.B'],
   [2, 3, '7.A'], [2, 6, '5.B', '', '2026-09-18'], [2, 1, '5.B', '2026-09-21', ''],
@@ -349,37 +349,31 @@ const SEED_STALE = [
   [4, 6, '7.B'], [4, 8, '9.A'], [4, 9, '9.B'],
   [5, 4, '6.A'],
 ];
-// [datum, zařízení, hodina, příjmení, třída, poznámka] – jednorázové zápisy z listů Excelu
-const SEED_RES = [
-  ['2026-09-04', 'cb', 5, 'Firich', '6.A'], ['2026-09-03', 'cb', 6, 'Firich', '7.B'],
-  ['2026-09-04', 't1', 1, 'Salajková', '3.B'], ['2026-09-04', 't1', 2, 'Salajková', '3.B'],
-  ['2026-09-03', 't1', 3, 'Salajková', '–'], ['2026-09-03', 't1', 4, 'Salajková', '–'], ['2026-09-03', 't1', 5, 'Salajková', '5.B'],
-  ['2026-09-03', 't2', 4, 'Firich', '–'], ['2026-09-03', 't2', 5, 'Firich', '–'], ['2026-09-03', 't2', 6, 'Firich', '–'],
-  ['2026-09-03', 't2', 7, 'Firich', '–'], ['2026-09-03', 't2', 8, 'Firich', '–'], ['2026-09-03', 't2', 9, 'Firich', '–'],
-  ['2026-09-09', 'pc', 1, 'Genser', '8.B', 'Z'], ['2026-09-10', 'pc', 4, 'Genser', '8.B', 'Z'],
-  ['2026-09-10', 'cb', 1, 'Trtílková', '7.B', '5 ks'], ['2026-09-10', 'cb', 2, 'Tyle', '6.A+6.B', '7 ks'], ['2026-09-10', 'cb', 5, 'Trtílková', '7.A', '5 ks'],
-  ['2026-09-08', 't1', 2, 'Salajková', '2.B'], ['2026-09-07', 't1', 3, 'Salajková', '5.B'], ['2026-09-10', 't1', 4, 'Salajková', '2.B'], ['2026-09-10', 't1', 5, 'Salajková', '5.B'],
-  ['2026-09-14', 'pc', 1, 'Jindáčková', '8.B'], ['2026-09-14', 'pc', 2, 'Jindáčková', '8.A'], ['2026-09-14', 'pc', 3, 'Jindáčková', '9.A'],
-  ['2026-09-17', 'pc', 4, 'Genser', '8.B'], ['2026-09-15', 'pc', 5, 'Firich', '9.B'],
-  ['2026-09-17', 'cb', 1, 'Trtílková', '7.B', '5 ks'], ['2026-09-18', 'cb', 1, 'Trtílková', '8.A', '5 ks'], ['2026-09-17', 'cb', 2, 'Trtílková', '8.B', '5 ks'],
-  ['2026-09-15', 'cb', 3, 'Trtílková', '7.B', '5 ks'], ['2026-09-14', 'cb', 4, 'Trtílková', '7.A', '5 ks'], ['2026-09-16', 'cb', 4, 'Trtílková', '8.A', '5 ks'], ['2026-09-18', 'cb', 4, 'Trtílková', '8.B', '5 ks'],
-  ['2026-09-14', 't1', 1, 'Frkalová', '5.A'], ['2026-09-14', 't1', 2, 'Frkalová', '5.A'], ['2026-09-16', 't1', 2, 'Frkalová', '5.A'],
-  ['2026-09-25', 't1', 1, 'Salajková', '3.B'], ['2026-09-25', 't1', 2, 'Salajková', '3.B'],
-  ['2026-09-22', 't1', 3, 'Čermáková', '8.A', 'supluje J. Mareš'], ['2026-09-24', 't1', 3, 'Salajková', '2.A+2.B'],
-  ['2026-09-22', 't1', 4, 'Čermáková', '8.B', 'supluje A. Kaiserová'], ['2026-09-24', 't1', 4, 'Salajková', '3.B'], ['2026-09-24', 't1', 5, 'Salajková', '5.B'],
-  ['2026-10-01', 'pc', 1, 'Brožová', '4.B'], ['2026-10-02', 'pc', 3, 'Brožová', '4.B'],
-  ['2026-10-08', 'pc', 1, 'Brožová', '4.B'], ['2026-10-05', 'pc', 3, 'Brožová', '4.B'], ['2026-10-06', 'pc', 4, 'Firich', '9.B'],
-  ['2026-10-07', 'pc', 4, 'Kaiserová', '9.B'], ['2026-10-08', 'pc', 4, 'Mareš, Talpová', '6.B'], ['2026-10-06', 'cb', 3, 'Trtílková', '7.B', '12 ks'],
+// [datum, zařízení, hodina, příjmení, třída, poznámka] – vymyšlené zápisy pro testovací režim.
+// Data se při startu ukázky posunou tak, aby týden 5. 10. 2026 vyšel na aktuální týden.
+const DEMO_RES = [
+  ['2026-09-04', 'cb', 5, 'Horák', '6.A'], ['2026-09-03', 'cb', 6, 'Horák', '7.B'], ['2026-09-04', 't1', 1, 'Kučerová', '3.B'],
+  ['2026-09-04', 't1', 2, 'Kučerová', '3.B'], ['2026-09-03', 't1', 3, 'Kučerová', '–'], ['2026-09-03', 't1', 4, 'Kučerová', '–'],
+  ['2026-09-03', 't1', 5, 'Kučerová', '5.B'], ['2026-09-03', 't2', 4, 'Horák', '–'], ['2026-09-03', 't2', 5, 'Horák', '–'],
+  ['2026-09-03', 't2', 6, 'Horák', '–'], ['2026-09-03', 't2', 7, 'Horák', '–'], ['2026-09-03', 't2', 8, 'Horák', '–'],
+  ['2026-09-03', 't2', 9, 'Horák', '–'], ['2026-09-09', 'pc', 1, 'Dvořák', '8.B', 'Z'], ['2026-09-10', 'pc', 4, 'Dvořák', '8.B', 'Z'],
+  ['2026-09-10', 'cb', 1, 'Černá', '7.B', '5 ks'], ['2026-09-10', 'cb', 2, 'Veselý', '6.A+6.B', '7 ks'], ['2026-09-10', 'cb', 5, 'Černá', '7.A', '5 ks'],
+  ['2026-09-08', 't1', 2, 'Kučerová', '2.B'], ['2026-09-07', 't1', 3, 'Kučerová', '5.B'], ['2026-09-10', 't1', 4, 'Kučerová', '2.B'],
+  ['2026-09-10', 't1', 5, 'Kučerová', '5.B'], ['2026-09-14', 'pc', 1, 'Pokorná', '8.B'], ['2026-09-14', 'pc', 2, 'Pokorná', '8.A'],
+  ['2026-09-14', 'pc', 3, 'Pokorná', '9.A'], ['2026-09-17', 'pc', 4, 'Dvořák', '8.B'], ['2026-09-15', 'pc', 5, 'Horák', '9.B'],
+  ['2026-09-17', 'cb', 1, 'Černá', '7.B', '5 ks'], ['2026-09-18', 'cb', 1, 'Černá', '8.A', '5 ks'], ['2026-09-17', 'cb', 2, 'Černá', '8.B', '5 ks'],
+  ['2026-09-15', 'cb', 3, 'Černá', '7.B', '5 ks'], ['2026-09-14', 'cb', 4, 'Černá', '7.A', '5 ks'], ['2026-09-16', 'cb', 4, 'Černá', '8.A', '5 ks'],
+  ['2026-09-18', 'cb', 4, 'Černá', '8.B', '5 ks'], ['2026-09-14', 't1', 1, 'Marková', '5.A'], ['2026-09-14', 't1', 2, 'Marková', '5.A'],
+  ['2026-09-16', 't1', 2, 'Marková', '5.A'], ['2026-09-25', 't1', 1, 'Kučerová', '3.B'], ['2026-09-25', 't1', 2, 'Kučerová', '3.B'],
+  ['2026-09-22', 't1', 3, 'Benešová', '8.A', 'supluje J. Fiala'], ['2026-09-24', 't1', 3, 'Kučerová', '2.A+2.B'], ['2026-09-22', 't1', 4, 'Benešová', '8.B', 'supluje A. Krejčí'],
+  ['2026-09-24', 't1', 4, 'Kučerová', '3.B'], ['2026-09-24', 't1', 5, 'Kučerová', '5.B'], ['2026-10-01', 'pc', 1, 'Svobodová', '4.B'],
+  ['2026-10-02', 'pc', 3, 'Svobodová', '4.B'], ['2026-10-08', 'pc', 1, 'Svobodová', '4.B'], ['2026-10-05', 'pc', 3, 'Svobodová', '4.B'],
+  ['2026-10-06', 'pc', 4, 'Horák', '9.B'], ['2026-10-07', 'pc', 4, 'Krejčí', '9.B'], ['2026-10-08', 'pc', 4, 'Fiala, Šťastná', '6.B'],
+  ['2026-10-06', 'cb', 3, 'Černá', '7.B', '12 ks'], ['2026-10-12', 'cb', 1, 'Černá', '7.B', '6 ks'], ['2026-10-12', 'cb', 2, 'Černá', '7.A', '6 ks'],
+  ['2026-10-13', 't1', 2, 'Kučerová', '3.B'], ['2026-10-14', 'pc', 2, 'Dvořák', '8.B'], ['2026-10-15', 't2', 5, 'Marková', '5.A'],
+  ['2026-10-16', 'pc', 1, 'Svobodová', '4.B'],
 ];
 
-// Fiktivní jména pro veřejnou ukázku (testovací režim) – skutečná data školy se v ukázce neobjevují.
-const DEMO_JMENA = { Firich: 'Horák', Salajková: 'Kučerová', Genser: 'Dvořák', Trtílková: 'Černá', Tyle: 'Veselý', Jindáčková: 'Pokorná', Frkalová: 'Marková', Čermáková: 'Benešová', Brožová: 'Svobodová', Kaiserová: 'Krejčí', 'Mareš, Talpová': 'Fiala, Šťastná', 'supluje J. Mareš': 'supluje J. Fiala', 'supluje A. Kaiserová': 'supluje A. Krejčí' };
-const demoJmeno = t => (t && DEMO_JMENA[t]) || t;
-// Pár zápisů navíc, aby ukázka měla co ukázat i v příštím týdnu.
-const DEMO_NAVIC = [
-  ['2026-10-12', 'cb', 1, 'Trtílková', '7.B', '6 ks'], ['2026-10-12', 'cb', 2, 'Trtílková', '7.A', '6 ks'], ['2026-10-13', 't1', 2, 'Salajková', '3.B'],
-  ['2026-10-14', 'pc', 2, 'Genser', '8.B'], ['2026-10-15', 't2', 5, 'Frkalová', '5.A'], ['2026-10-16', 'pc', 1, 'Brožová', '4.B'],
-];
 function defaultCfg(adminEmail, ukazka) {
   const tridy = [];
   for (let r = 1; r <= 9; r++) tridy.push(`${r}.A`, `${r}.B`);
@@ -396,7 +390,7 @@ function defaultCfg(adminEmail, ukazka) {
       .map((t, i) => ({ c: i + 1, od: t[0], do: t[1] })),
     tridy,
     // Nová škola začíná bez stálých rezervací; ukázka dostane vzorový rozvrh informatiky.
-    stale: ukazka ? SEED_STALE.map((a, i) => ({ id: 's' + (i + 1), zarizeni: 'pc', den: a[0], hodina: a[1], prijmeni: demoJmeno('Firich'), trida: a[2], poznamka: '', od: ukazka(a[3] || '2026-09-01'), do: a[4] ? ukazka(a[4]) : '' })) : [],
+    stale: ukazka ? SEED_STALE.map((a, i) => ({ id: 's' + (i + 1), zarizeni: 'pc', den: a[0], hodina: a[1], prijmeni: 'Horák', trida: a[2], poznamka: '', od: ukazka(a[3] || '2026-09-01'), do: a[4] ? ukazka(a[4]) : '' })) : [],
     volno: [],
   };
 }
@@ -429,7 +423,7 @@ class DemoStore {
     // Ukázková data se posunou tak, aby jejich poslední týden byl vždy ten aktuální.
     const posun = Math.round((pd(baseMonday()) - pd('2026-10-05')) / 864e5), sh = d => addDays(d, posun);
     let seq = 0;
-    const res = SEED_RES.concat(DEMO_NAVIC).map(a => Object.assign(mkRes(sh(a[0]), a[1], a[2], demoJmeno(a[3]), a[4], demoJmeno(a[5]), a[3] === 'Firich' ? DEMO_USERS.spravce.email : ''), { id: String(++seq) }));
+    const res = DEMO_RES.map(a => Object.assign(mkRes(sh(a[0]), a[1], a[2], a[3], a[4], a[5], a[3] === 'Horák' ? DEMO_USERS.spravce.email : ''), { id: String(++seq) }));
     return { cfg: defaultCfg(DEMO_USERS.spravce.email, sh), res, seq };
   }
   save() { lsSet(this.KEY, JSON.stringify(this.d)); }
@@ -1127,8 +1121,7 @@ function nastData() {
     <div class="status"><span class="y">Web: <a href="${esc(store.webUrl)}" target="_blank" rel="noopener">${esc(store.webUrl)}</a></span>
       <span class="y">Zápisy: <a href="${esc(store.zapisy.webUrl || '')}" target="_blank" rel="noopener">${L_ZAPISY}</a></span>
       <span class="y">Nastavení: <a href="${esc(store.nast.webUrl || '')}" target="_blank" rel="noopener">${L_NAST}</a></span></div></section>
-    ${CFG.importZExcelu ? `<section class="panel"><h2>Zápisy ze starého Excelu</h2><p>Nahraje ${SEED_RES.length} jednorázových zápisů z listů 31. 8. – 9. 10. 2026, aby statistiky začínaly od září. Co už v seznamu je, se přeskočí.</p>
-    <div class="bar"><button class="btn" data-a="import">Nahrát zápisy z Excelu</button></div><pre class="out" id="imp-log" hidden></pre></section>` : ''}`;
+`;
 }
 function viewNavod() {
   return `<h1 class="page-title">Návod</h1>
@@ -1242,22 +1235,6 @@ const ACT = {
   demoReset(el) {
     if (!el.dataset.armed) { el.dataset.armed = '1'; el.textContent = 'Opravdu vrátit? Vaše pokusy zmizí.'; return; }
     run(async () => { store.reset(); S.cfg = normCfg(await store.loadConfig()); S.admin = computeAdmin(); await refresh(); render(); toast('Ukázka je v původním stavu.'); });
-  },
-  import(el) {
-    run(async () => {
-      el.disabled = true;
-      const log = $('#imp-log'); log.hidden = false;
-      let ok = 0, skip = 0;
-      for (const a of SEED_RES) {
-        const mine = a[3] === S.user.prijmeni;
-        try { await store.create(mkRes(a[0], a[1], a[2], a[3], a[4], a[5], mine ? S.user.email : '', mine ? S.user.jmeno : '')); ok++; }
-        catch (e) { if (e instanceof Conflict) skip++; else throw e; }
-        log.textContent = `Nahráno ${ok}, přeskočeno ${skip} z ${SEED_RES.length}…`;
-      }
-      log.textContent = `Hotovo. Nahráno ${ok}, přeskočeno ${skip} (už tam byly).`;
-      el.disabled = false;
-      await refresh();
-    });
   },
   user() {
     openDlg(`<form class="dlg" data-s="user"><div><h2 id="dlg-title">${esc(S.user.jmeno)}</h2><p class="when">${esc(S.user.email)}${S.admin ? ' · správce' : ''}</p></div>
